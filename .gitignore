@@ -1,0 +1,7 @@
+.venv/
+.env
+.taiji-session.json
+output/
+logs/
+__pycache__/
+.taiji-session.tmp

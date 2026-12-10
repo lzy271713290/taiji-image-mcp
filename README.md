@@ -1,8 +1,8 @@
 # 太极 AI 生图 MCP
 
-Windows 本地生图服务，使用登录账户的网页额度。通过 Playwright 控制绘画页，提供 MCP stdio 接口或直接从终端运行，每次生成一张图片。
+本地生图服务，使用登录账户的网页额度。通过 Playwright 控制绘画页，提供 MCP stdio 接口或直接从终端运行，每次生成一张图片。
 
-## 安装与登录
+## Windows 安装与登录
 
 在 PowerShell 中进入解压后的项目目录。
 
@@ -16,6 +16,22 @@ python -m venv .venv
 使用本机 Edge 时，可省略 Chromium 安装步骤。在同一个 PowerShell 窗口运行 `$env:TAIJI_BROWSER_CHANNEL = 'msedge'` 后执行登录或生图命令。MCP 客户端可在服务配置中添加 `"env": {"TAIJI_BROWSER_CHANNEL": "msedge"}`。
 
 在弹出的窗口登录并进入绘画页。登录状态保存在本机。若要在过期时自动进行密码登录，可向运行进程提供 `TAIJI_ACCOUNT`、`TAIJI_PASSWORD`，并在你确认并接受网站协议后设置 `TAIJI_ACCEPT_TERMS=1`。遇到额外验证时，请重新运行登录命令。不要把凭据或会话文件提交到 Git。
+
+## 统信 UOS 20 安装与登录
+
+在已经安装 Python 3.12 的情况下，从项目目录创建 Linux 虚拟环境并安装依赖。系统 Python 过旧时，可以用 `uv venv --python 3.12 .venv` 与 `uv pip install --python .venv/bin/python -r requirements.txt` 代替前两条。
+
+```bash
+python3.12 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+export TAIJI_BROWSER_EXECUTABLE=/opt/apps/cn.google.chrome-pre/files/google/chrome/google-chrome
+./.venv/bin/python -X utf8 server.py login
+./.venv/bin/python -X utf8 server.py options OpenAI "GPT-Image-2.6 Flare" "3:4"
+```
+
+把浏览器路径改为本机实际路径。设置 `TAIJI_BROWSER_EXECUTABLE` 后，服务使用已有浏览器并优先于 `TAIJI_BROWSER_CHANNEL`，可以跳过 Playwright 浏览器下载。登录时在浏览器里进入绘画页，再运行报价查询。
+
+在 UOS 的 MCP 客户端配置里，将命令设为项目中 `.venv/bin/python` 的绝对路径，参数设为 `["-u", "-X", "utf8", "/项目绝对路径/server.py"]`，并在 `env` 中填写 `TAIJI_BROWSER_EXECUTABLE`。启动服务的进程需要能够访问安装目录和登录会话。
 
 ## 验证与接入
 
@@ -58,6 +74,8 @@ Get-Content -LiteralPath $log.FullName -Encoding UTF8 -Tail 20 -Wait
 ```
 
 ## 验证范围
+
+已在统信 UOS 20 Professional x86_64 上用 Python 3.12 和预装 Google Chrome 145 验证交互登录、后台复用会话、查询尺寸、报价和当日余额。
 
 已在 Windows 的 Python 3.12 和 Edge 上验证密码登录、模拟失效会话后的自动续登，以及新进程复用续登后的会话。逐个核对了 18 个网页模型的尺寸与报价，17 个模型实际生成并下载了成图。GPT-Image-2.5 Sunburst 的测试请求被上游额度限制拒绝。报价变化、套餐余额不足、无效尺寸、缺失和重复的参考图均会在提交前拦截。网页报告上游模型额度不足时，会给出与套餐余额不足不同的错误。当前支持模型的预设尺寸，网页的自定义尺寸与风格参考图尚未接入。
 

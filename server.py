@@ -62,7 +62,12 @@ class ImageTaskError(RuntimeError):
 def browser_page(interactive=False):
     with LOCK, sync_playwright() as playwright:
         channel = os.getenv("TAIJI_BROWSER_CHANNEL") or None
-        browser = playwright.chromium.launch(channel=channel, headless=not interactive)
+        executable = os.getenv("TAIJI_BROWSER_EXECUTABLE") or None
+        browser = playwright.chromium.launch(
+            executable_path=executable,
+            channel=None if executable else channel,
+            headless=not interactive,
+        )
         context = browser.new_context(
             viewport={"width": 1440, "height": 1000},
             storage_state=str(SESSION) if SESSION.exists() else None
